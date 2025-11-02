@@ -1,0 +1,232 @@
+'use client';
+
+import { useState, useCallback } from 'react';
+import { useWallet, useConnection, useAnchorWallet } from '@solana/wallet-adapter-react';
+import { PublicKey, Transaction } from '@solana/web3.js';
+import { 
+  getAssociatedTokenAddressSync, 
+  createAssociatedTokenAccountIdempotentInstruction,
+  ASSOCIATED_TOKEN_PROGRAM_ID,
+  TOKEN_2022_PROGRAM_ID 
+} from '@solana/spl-token';
+import { useAvailableTokenIds } from '@/lib/hooks/useAvailableTokenIds';
+import { getConfig } from '@/lib/constants';
+import { mintTokenRaw } from '@/lib/services/rawTransactions';
+import { TransactionModal } from '@/components/UI/TransactionModal';
+import toast from 'react-hot-toast';
+
+export function MintTokenForm() {
+  const wallet = useWallet();
+  const { connection } = useConnection();
+  const anchorWallet = useAnchorWallet();
+  const { tokens: availableTokens, loading: tokensLoading } = useAvailableTokenIds();
+
+  const [formData, setFormData] = useState({
+    tokenId: '1',
+    amount: '1000',
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [transactionResult, setTransactionResult] = useState<{
+    signature: string;
+  } | null>(null);
+
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!anchorWallet) {
+      toast.error('Wallet not connected');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const config = getConfig();
+      const tokenId = parseInt(formData.tokenId);
+      const amount = BigInt(formData.amount);
+
+      // 1. Encontrar token na lista
+      const selectedToken = availableTokens.find(t => t.id === tokenId);
+      if (!selectedToken) {
+        toast.error('Token não encontrado');
+        return;
+      }
+
+      const tokenMint = new PublicKey(selectedToken.mint);
+
+      // 2. ✅ DERIVAR ATA AQUI (FORA DO TRY)
+      const ataAddress = getAssociatedTokenAddressSync(
+        tokenMint,
+        anchorWallet.publicKey,
+        false,
+        TOKEN_2022_PROGRAM_ID
+      );
+
+      console.log('📍 ATA Address:', ataAddress.toBase58());
+
+      // 3. ✅ CRIAR A ATA ANTES DO MINT
+      console.log('📍 Criando ATA...');
+      try {
+        const createAtaTx = new Transaction();
+
+        const createAtaInstruction = createAssociatedTokenAccountIdempotentInstruction(
+          anchorWallet.publicKey,      // payer
+          ataAddress,                  // associated token account
+          anchorWallet.publicKey,      // owner
+          tokenMint,                   // mint
+          TOKEN_2022_PROGRAM_ID,
+          ASSOCIATED_TOKEN_PROGRAM_ID
+        );
+
+        createAtaTx.add(createAtaInstruction);
+        createAtaTx.feePayer = anchorWallet.publicKey;
+
+        // ✅ OBTER BLOCKHASH LOGO ANTES DE SIGN
+        const { blockhash } = await connection.getLatestBlockhash('finalized');
+        createAtaTx.recentBlockhash = blockhash;
+
+        // Fazer sign LOGO DEPOIS
+        const signedAtaTx = await anchorWallet.signTransaction(createAtaTx);
+        const ataSig = await connection.sendRawTransaction(signedAtaTx.serialize(), {
+          skipPreflight: false,
+          preflightCommitment: 'confirmed'
+        });
+
+        console.log('⏳ Aguardando confirmação da ATA...');
+        await connection.confirmTransaction(ataSig, 'confirmed');
+        console.log('✅ ATA criada:', ataSig);
+      } catch (ataError: any) {
+        // ATA já existe, pode ignorar
+        console.log('⚠️ ATA já existe ou erro (normal):', ataError.message);
+      }
+
+      // 4. ✅ AGORA CHAMAR FUNÇÃO DE MINT
+      console.log('🪙 Minteando Token ID:', tokenId);
+      const result = await mintTokenRaw(
+        connection,
+        anchorWallet,
+        { tokenId, amount },
+        tokenMint,
+        ataAddress,  // ← ATA JÁ CRIADA
+        config.programId,
+        config.statePDA,
+        config.lastroVault
+      );
+
+      setTransactionResult({ signature: result.signature });
+      setModalOpen(true);
+
+      // Reset form
+      setFormData({
+        tokenId: '1',
+        amount: '1000',
+      });
+
+      toast.success('✅ Token minteado com sucesso!');
+    } catch (error: any) {
+      console.error('❌ Mint error:', error);
+      toast.error(error.message || 'Erro ao mintear token');
+    } finally {
+      setLoading(false);
+    }
+  }, [formData, anchorWallet, availableTokens, connection]);
+
+  if (!wallet.connected) {
+    return (
+      <div className="rounded-lg border border-gray-200 bg-white p-6">
+        <p className="text-gray-500">Conecte sua carteira para mintear tokens</p>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className="rounded-lg border border-gray-200 bg-white p-6">
+        <div className="mb-6">
+          <h2 className="text-2xl font-bold text-gray-900">🪙 Mintear Tokens</h2>
+          <p className="mt-1 text-sm text-gray-600">
+            Crie novos tokens de um existente
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Token Selector */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              🪙 Selecionar Token
+            </label>
+
+            {tokensLoading ? (
+              <div className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-gray-50 text-gray-500">
+                ⏳ Carregando tokens...
+              </div>
+            ) : (
+              <select
+                value={formData.tokenId}
+                onChange={(e) => setFormData({ ...formData, tokenId: e.target.value })}
+                disabled={loading}
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              >
+                {availableTokens.length > 0 ? (
+                  availableTokens.map(token => (
+                    <option key={token.id} value={token.id}>
+                      ID #{token.id} - {token.name} ({token.symbol})
+                    </option>
+                  ))
+                ) : (
+                  <option value="">Nenhum token disponível</option>
+                )}
+              </select>
+            )}
+
+            <p className="mt-1 text-xs text-gray-500">
+              Selecione um token já criado para mintear
+            </p>
+          </div>
+
+          {/* Amount Input */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              📊 Quantidade (em lamports)
+            </label>
+            <input
+              type="number"
+              value={formData.amount}
+              onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+              placeholder="Ex: 1000000 = 1 token"
+              min="1"
+              required
+              disabled={loading}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              1.000.000 lamports = 1 token (6 decimals)
+            </p>
+          </div>
+
+          {/* Submit Button */}
+          <button
+            type="submit"
+            disabled={loading || availableTokens.length === 0}
+            className="w-full rounded-lg bg-green-600 px-4 py-3 font-semibold text-white hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition"
+          >
+            {loading ? '⏳ Minteando...' : '🚀 Mintear'}
+          </button>
+        </form>
+      </div>
+
+      {/* Success Modal */}
+      {transactionResult && (
+        <TransactionModal
+          isOpen={modalOpen}
+          onClose={() => setModalOpen(false)}
+          signature={transactionResult.signature}
+          type="mint_token"
+        />
+      )}
+    </>
+  );
+}
+

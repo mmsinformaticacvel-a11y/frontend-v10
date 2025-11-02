@@ -1,0 +1,2042 @@
+{
+  "address": "FUFPRsCnjompaUHJb495hJYk71MCaPZEyn8spndskbxC",
+  "metadata": {
+    "name": "protocol_10",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "instructions": [
+    {
+      "name": "add_exempt_transfer_account",
+      "docs": [
+        "PROTOCOL ADMIN adiciona conta à lista de isentos de transferência"
+      ],
+      "discriminator": [
+        200,
+        176,
+        216,
+        81,
+        240,
+        106,
+        214,
+        3
+      ],
+      "accounts": [
+        {
+          "name": "state"
+        },
+        {
+          "name": "token_info",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  105,
+                  110,
+                  102,
+                  111
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "token_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "protocol_admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "state"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "token_mint",
+          "type": "pubkey"
+        },
+        {
+          "name": "token_id",
+          "type": "u8"
+        },
+        {
+          "name": "account",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "burn_token",
+      "docs": [
+        "PROTOCOL ADMIN queima tokens"
+      ],
+      "discriminator": [
+        185,
+        165,
+        216,
+        246,
+        144,
+        31,
+        70,
+        74
+      ],
+      "accounts": [
+        {
+          "name": "state"
+        },
+        {
+          "name": "token_mint",
+          "writable": true
+        },
+        {
+          "name": "token_info",
+          "writable": true
+        },
+        {
+          "name": "source_token_account",
+          "writable": true
+        },
+        {
+          "name": "protocol_admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "state"
+          ]
+        },
+        {
+          "name": "token_program",
+          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "create_token",
+      "docs": [
+        "Cria um novo token com bloqueio configurável"
+      ],
+      "discriminator": [
+        84,
+        52,
+        204,
+        228,
+        24,
+        140,
+        234,
+        75
+      ],
+      "accounts": [
+        {
+          "name": "state",
+          "writable": true
+        },
+        {
+          "name": "token_info",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  105,
+                  110,
+                  102,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_mint",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "protocol_admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "state"
+          ]
+        },
+        {
+          "name": "token_program",
+          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "rent",
+          "address": "SysvarRent111111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "token_id",
+          "type": "u8"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "symbol",
+          "type": "string"
+        },
+        {
+          "name": "uri",
+          "type": "string"
+        },
+        {
+          "name": "initial_ratio",
+          "type": "u32"
+        },
+        {
+          "name": "lock_duration_days",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "create_token_metadata",
+      "docs": [
+        "Cria metadados do token (Token-2022)"
+      ],
+      "discriminator": [
+        221,
+        80,
+        176,
+        37,
+        153,
+        188,
+        160,
+        68
+      ],
+      "accounts": [
+        {
+          "name": "state"
+        },
+        {
+          "name": "token_info"
+        },
+        {
+          "name": "token_mint",
+          "writable": true
+        },
+        {
+          "name": "protocol_admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "state"
+          ]
+        },
+        {
+          "name": "token_program",
+          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "deposit_collateral",
+      "docs": [
+        "TREASURY OWNER deposita USDC no lastro"
+      ],
+      "discriminator": [
+        156,
+        131,
+        142,
+        116,
+        146,
+        247,
+        162,
+        120
+      ],
+      "accounts": [
+        {
+          "name": "state"
+        },
+        {
+          "name": "treasury_owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "state"
+          ]
+        },
+        {
+          "name": "treasury_usdc_account",
+          "writable": true
+        },
+        {
+          "name": "lastro_vault",
+          "writable": true
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "execute_transfer",
+      "docs": [
+        "CRITICO: Executa o Transfer Hook para validar transferências"
+      ],
+      "discriminator": [
+        233,
+        126,
+        160,
+        184,
+        235,
+        206,
+        31,
+        119
+      ],
+      "accounts": [
+        {
+          "name": "source_token_account"
+        },
+        {
+          "name": "token_mint"
+        },
+        {
+          "name": "destination_token_account"
+        },
+        {
+          "name": "source_authority"
+        },
+        {
+          "name": "state",
+          "writable": true
+        },
+        {
+          "name": "token_info"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initialize_protocol",
+      "docs": [
+        "Inicializa o protocolo com as 4 carteiras de gestão"
+      ],
+      "discriminator": [
+        188,
+        233,
+        252,
+        106,
+        134,
+        146,
+        202,
+        91
+      ],
+      "accounts": [
+        {
+          "name": "state",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "arg",
+                "path": "seed"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "lastro_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "state"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "usdc_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "deploy_owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "seed",
+          "type": "string"
+        },
+        {
+          "name": "treasury_owner",
+          "type": "pubkey"
+        },
+        {
+          "name": "protocol_admin",
+          "type": "pubkey"
+        },
+        {
+          "name": "emergency_admin",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "initialize_transfer_hook",
+      "docs": [
+        "CRITICO: Inicializa Extra Account Meta List para Transfer Hook"
+      ],
+      "discriminator": [
+        22,
+        166,
+        19,
+        247,
+        193,
+        62,
+        186,
+        143
+      ],
+      "accounts": [
+        {
+          "name": "state"
+        },
+        {
+          "name": "token_info"
+        },
+        {
+          "name": "token_mint"
+        },
+        {
+          "name": "extra_account_meta_list",
+          "docs": [
+            "Extra Account Meta List PDA"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  120,
+                  116,
+                  114,
+                  97,
+                  45,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116,
+                  45,
+                  109,
+                  101,
+                  116,
+                  97,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "protocol_admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "state"
+          ]
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "mint_token",
+      "docs": [
+        "PROTOCOL ADMIN cunha tokens"
+      ],
+      "discriminator": [
+        172,
+        137,
+        183,
+        14,
+        207,
+        110,
+        234,
+        56
+      ],
+      "accounts": [
+        {
+          "name": "state"
+        },
+        {
+          "name": "token_mint",
+          "writable": true
+        },
+        {
+          "name": "token_info",
+          "writable": true
+        },
+        {
+          "name": "lastro_vault",
+          "writable": true
+        },
+        {
+          "name": "destination_token_account",
+          "writable": true
+        },
+        {
+          "name": "protocol_admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "state"
+          ]
+        },
+        {
+          "name": "token_program",
+          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "pause_protocol",
+      "docs": [
+        "EMERGENCY ADMIN pausa o protocolo"
+      ],
+      "discriminator": [
+        144,
+        95,
+        0,
+        107,
+        119,
+        39,
+        248,
+        141
+      ],
+      "accounts": [
+        {
+          "name": "state",
+          "writable": true
+        },
+        {
+          "name": "emergency_admin",
+          "writable": true,
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "remove_exempt_transfer_account",
+      "docs": [
+        "PROTOCOL ADMIN remove conta da lista de isentos"
+      ],
+      "discriminator": [
+        122,
+        55,
+        181,
+        216,
+        228,
+        23,
+        0,
+        220
+      ],
+      "accounts": [
+        {
+          "name": "state"
+        },
+        {
+          "name": "token_info",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  105,
+                  110,
+                  102,
+                  111
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "token_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "protocol_admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "state"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "token_mint",
+          "type": "pubkey"
+        },
+        {
+          "name": "token_id",
+          "type": "u8"
+        },
+        {
+          "name": "account",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "toggle_exempt_lock",
+      "docs": [
+        "EMERGENCY ADMIN ativa/desativa isenção de lock"
+      ],
+      "discriminator": [
+        212,
+        152,
+        158,
+        104,
+        212,
+        53,
+        128,
+        22
+      ],
+      "accounts": [
+        {
+          "name": "state",
+          "writable": true
+        },
+        {
+          "name": "emergency_admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "state"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "exempt",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "transfer_deploy_ownership",
+      "docs": [
+        "DEPLOY OWNER transfere ownership do deploy"
+      ],
+      "discriminator": [
+        161,
+        32,
+        199,
+        13,
+        208,
+        21,
+        73,
+        229
+      ],
+      "accounts": [
+        {
+          "name": "state",
+          "writable": true
+        },
+        {
+          "name": "deploy_owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "state"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "new_owner",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "transfer_treasury_ownership",
+      "docs": [
+        "DEPLOY OWNER transfere ownership do treasury"
+      ],
+      "discriminator": [
+        124,
+        248,
+        219,
+        178,
+        74,
+        167,
+        47,
+        87
+      ],
+      "accounts": [
+        {
+          "name": "state",
+          "writable": true
+        },
+        {
+          "name": "deploy_owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "state"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "new_owner",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "treasury_withdraw_collateral",
+      "docs": [
+        "TREASURY OWNER saca USDC do lastro"
+      ],
+      "discriminator": [
+        227,
+        104,
+        3,
+        48,
+        81,
+        220,
+        134,
+        240
+      ],
+      "accounts": [
+        {
+          "name": "state"
+        },
+        {
+          "name": "treasury_owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "state"
+          ]
+        },
+        {
+          "name": "lastro_vault",
+          "writable": true
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "unpause_protocol",
+      "docs": [
+        "EMERGENCY ADMIN despausa o protocolo"
+      ],
+      "discriminator": [
+        183,
+        154,
+        5,
+        183,
+        105,
+        76,
+        87,
+        18
+      ],
+      "accounts": [
+        {
+          "name": "state",
+          "writable": true
+        },
+        {
+          "name": "emergency_admin",
+          "writable": true,
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "update_emergency_admin",
+      "docs": [
+        "DEPLOY OWNER atualiza emergency admin"
+      ],
+      "discriminator": [
+        0,
+        151,
+        135,
+        77,
+        222,
+        186,
+        220,
+        9
+      ],
+      "accounts": [
+        {
+          "name": "state",
+          "writable": true
+        },
+        {
+          "name": "deploy_owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "state"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "new_admin",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "update_protocol_admin",
+      "docs": [
+        "DEPLOY OWNER atualiza protocol admin"
+      ],
+      "discriminator": [
+        139,
+        246,
+        236,
+        25,
+        107,
+        202,
+        171,
+        7
+      ],
+      "accounts": [
+        {
+          "name": "state",
+          "writable": true
+        },
+        {
+          "name": "deploy_owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "state"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "new_admin",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "update_token_ratio",
+      "docs": [
+        "PROTOCOL ADMIN atualiza ratio de lastro"
+      ],
+      "discriminator": [
+        224,
+        102,
+        34,
+        243,
+        182,
+        69,
+        72,
+        53
+      ],
+      "accounts": [
+        {
+          "name": "state"
+        },
+        {
+          "name": "token_info",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  105,
+                  110,
+                  102,
+                  111
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "token_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "protocol_admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "state"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "token_mint",
+          "type": "pubkey"
+        },
+        {
+          "name": "token_id",
+          "type": "u8"
+        },
+        {
+          "name": "new_ratio",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "update_token_rules",
+      "docs": [
+        "PROTOCOL ADMIN atualiza regras de lock do token"
+      ],
+      "discriminator": [
+        81,
+        226,
+        118,
+        84,
+        145,
+        215,
+        33,
+        4
+      ],
+      "accounts": [
+        {
+          "name": "state"
+        },
+        {
+          "name": "token_info",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  105,
+                  110,
+                  102,
+                  111
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "token_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "protocol_admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "state"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "token_mint",
+          "type": "pubkey"
+        },
+        {
+          "name": "token_id",
+          "type": "u8"
+        },
+        {
+          "name": "new_lock_duration_days",
+          "type": "u16"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "State",
+      "discriminator": [
+        216,
+        146,
+        107,
+        94,
+        104,
+        75,
+        182,
+        177
+      ]
+    },
+    {
+      "name": "TokenInfo",
+      "discriminator": [
+        109,
+        162,
+        52,
+        125,
+        77,
+        166,
+        37,
+        202
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "CollateralDeposited",
+      "discriminator": [
+        244,
+        62,
+        77,
+        11,
+        135,
+        112,
+        61,
+        96
+      ]
+    },
+    {
+      "name": "DeployOwnershipTransferred",
+      "discriminator": [
+        54,
+        147,
+        104,
+        211,
+        93,
+        190,
+        113,
+        199
+      ]
+    },
+    {
+      "name": "EmergencyAdminUpdated",
+      "discriminator": [
+        81,
+        240,
+        0,
+        255,
+        45,
+        130,
+        71,
+        244
+      ]
+    },
+    {
+      "name": "ExemptTransferAccountAdded",
+      "discriminator": [
+        240,
+        104,
+        2,
+        103,
+        26,
+        159,
+        183,
+        142
+      ]
+    },
+    {
+      "name": "ExemptTransferAccountRemoved",
+      "discriminator": [
+        240,
+        123,
+        179,
+        254,
+        148,
+        57,
+        203,
+        213
+      ]
+    },
+    {
+      "name": "LockExemptionToggled",
+      "discriminator": [
+        51,
+        5,
+        195,
+        153,
+        252,
+        66,
+        71,
+        113
+      ]
+    },
+    {
+      "name": "ProtocolAdminUpdated",
+      "discriminator": [
+        109,
+        24,
+        64,
+        103,
+        115,
+        126,
+        192,
+        52
+      ]
+    },
+    {
+      "name": "ProtocolInitialized",
+      "discriminator": [
+        173,
+        122,
+        168,
+        254,
+        9,
+        118,
+        76,
+        132
+      ]
+    },
+    {
+      "name": "ProtocolPaused",
+      "discriminator": [
+        35,
+        111,
+        245,
+        138,
+        237,
+        199,
+        79,
+        223
+      ]
+    },
+    {
+      "name": "ProtocolUnpaused",
+      "discriminator": [
+        248,
+        204,
+        112,
+        239,
+        72,
+        67,
+        127,
+        216
+      ]
+    },
+    {
+      "name": "TokenBurned",
+      "discriminator": [
+        107,
+        244,
+        254,
+        15,
+        69,
+        116,
+        252,
+        122
+      ]
+    },
+    {
+      "name": "TokenCreated",
+      "discriminator": [
+        236,
+        19,
+        41,
+        255,
+        130,
+        78,
+        147,
+        172
+      ]
+    },
+    {
+      "name": "TokenMetadataCreated",
+      "discriminator": [
+        71,
+        213,
+        33,
+        249,
+        244,
+        232,
+        124,
+        204
+      ]
+    },
+    {
+      "name": "TokenMinted",
+      "discriminator": [
+        129,
+        241,
+        43,
+        130,
+        199,
+        120,
+        217,
+        181
+      ]
+    },
+    {
+      "name": "TokenRatioUpdated",
+      "discriminator": [
+        136,
+        183,
+        62,
+        125,
+        27,
+        232,
+        211,
+        6
+      ]
+    },
+    {
+      "name": "TokenRulesUpdated",
+      "discriminator": [
+        203,
+        50,
+        188,
+        108,
+        157,
+        184,
+        153,
+        131
+      ]
+    },
+    {
+      "name": "TransferBlocked",
+      "discriminator": [
+        209,
+        54,
+        14,
+        64,
+        139,
+        238,
+        231,
+        236
+      ]
+    },
+    {
+      "name": "TransferHookInitialized",
+      "discriminator": [
+        101,
+        121,
+        76,
+        195,
+        166,
+        39,
+        198,
+        176
+      ]
+    },
+    {
+      "name": "TreasuryCollateralWithdrawn",
+      "discriminator": [
+        17,
+        239,
+        12,
+        0,
+        30,
+        11,
+        56,
+        254
+      ]
+    },
+    {
+      "name": "TreasuryOwnershipTransferred",
+      "discriminator": [
+        143,
+        27,
+        205,
+        126,
+        187,
+        236,
+        19,
+        116
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Unauthorized",
+      "msg": "Operação sem permissão"
+    },
+    {
+      "code": 6001,
+      "name": "StringTooLong",
+      "msg": "String excede tamanho máximo permitido"
+    },
+    {
+      "code": 6002,
+      "name": "ProtocolPaused",
+      "msg": "Protocolo está pausado"
+    },
+    {
+      "code": 6003,
+      "name": "AlreadyPaused",
+      "msg": "Protocolo já pausado"
+    },
+    {
+      "code": 6004,
+      "name": "NotPaused",
+      "msg": "Protocolo não está pausado"
+    },
+    {
+      "code": 6005,
+      "name": "ZeroAmount",
+      "msg": "Quantidade inválida"
+    },
+    {
+      "code": 6006,
+      "name": "InvalidRatio",
+      "msg": "Ratio inválido"
+    },
+    {
+      "code": 6007,
+      "name": "Overflow",
+      "msg": "Overflow"
+    },
+    {
+      "code": 6008,
+      "name": "InvalidTokenId",
+      "msg": "Token ID inválido"
+    },
+    {
+      "code": 6009,
+      "name": "TokenAlreadyExists",
+      "msg": "Token já existe"
+    },
+    {
+      "code": 6010,
+      "name": "TokensLocked",
+      "msg": "Tokens bloqueados - aguarde término do período"
+    },
+    {
+      "code": 6011,
+      "name": "InvalidDuration",
+      "msg": "Duração inválida"
+    },
+    {
+      "code": 6012,
+      "name": "InsufficientCollateral",
+      "msg": "Lastro insuficiente para esta operação"
+    },
+    {
+      "code": 6013,
+      "name": "InsufficientSupply",
+      "msg": "Supply insuficiente para queima"
+    },
+    {
+      "code": 6014,
+      "name": "InsufficientBalance",
+      "msg": "Saldo insuficiente na conta"
+    },
+    {
+      "code": 6015,
+      "name": "InvalidDestination",
+      "msg": "Conta de destino inválida"
+    },
+    {
+      "code": 6016,
+      "name": "AmountTooLarge",
+      "msg": "Quantidade excede o limite máximo"
+    },
+    {
+      "code": 6017,
+      "name": "AccountAlreadyExempt",
+      "msg": "Conta já está na lista de isentos"
+    },
+    {
+      "code": 6018,
+      "name": "TooManyExemptAccounts",
+      "msg": "Muitas contas isentas (máximo 10 por token)"
+    },
+    {
+      "code": 6019,
+      "name": "AccountNotExempt",
+      "msg": "Conta não está na lista de isentos"
+    }
+  ],
+  "types": [
+    {
+      "name": "CollateralDeposited",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "total_collateral",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeployOwnershipTransferred",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "old_owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_owner",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EmergencyAdminUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "old_admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_admin",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExemptTransferAccountAdded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_id",
+            "type": "u8"
+          },
+          {
+            "name": "account",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExemptTransferAccountRemoved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_id",
+            "type": "u8"
+          },
+          {
+            "name": "account",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LockExemptionToggled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "exempt",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProtocolAdminUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "old_admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_admin",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProtocolInitialized",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "deploy_owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury_owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "protocol_admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "emergency_admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "lastro_vault",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProtocolPaused",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "by",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProtocolUnpaused",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "by",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "State",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "deploy_owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury_owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "protocol_admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "emergency_admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "lastro_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          },
+          {
+            "name": "is_exempt_from_lock",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "seed",
+            "type": "string"
+          },
+          {
+            "name": "tokens_created",
+            "type": "bytes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TokenBurned",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_id",
+            "type": "u8"
+          },
+          {
+            "name": "tokens_burned",
+            "type": "u64"
+          },
+          {
+            "name": "source",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_supply",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TokenCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_id",
+            "type": "u8"
+          },
+          {
+            "name": "symbol",
+            "type": "string"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "lock_duration_days",
+            "type": "u16"
+          },
+          {
+            "name": "collateral_ratio",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TokenInfo",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_id",
+            "type": "u8"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "symbol",
+            "type": "string"
+          },
+          {
+            "name": "uri",
+            "type": "string"
+          },
+          {
+            "name": "decimals",
+            "type": "u8"
+          },
+          {
+            "name": "supply",
+            "type": "u64"
+          },
+          {
+            "name": "launch_timestamp",
+            "type": "u64"
+          },
+          {
+            "name": "collateral_ratio",
+            "type": "u32"
+          },
+          {
+            "name": "lock_duration_seconds",
+            "type": "u64"
+          },
+          {
+            "name": "exempt_transfer_accounts",
+            "type": {
+              "vec": "pubkey"
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TokenMetadataCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_id",
+            "type": "u8"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "symbol",
+            "type": "string"
+          },
+          {
+            "name": "uri",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TokenMinted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_id",
+            "type": "u8"
+          },
+          {
+            "name": "tokens_minted",
+            "type": "u64"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_supply",
+            "type": "u64"
+          },
+          {
+            "name": "required_collateral",
+            "type": "u64"
+          },
+          {
+            "name": "max_supply",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TokenRatioUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_id",
+            "type": "u8"
+          },
+          {
+            "name": "old_ratio",
+            "type": "u32"
+          },
+          {
+            "name": "new_ratio",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TokenRulesUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_id",
+            "type": "u8"
+          },
+          {
+            "name": "old_lock_days",
+            "type": "u16"
+          },
+          {
+            "name": "new_lock_days",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TransferBlocked",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_id",
+            "type": "u8"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "time_since_launch",
+            "type": "i64"
+          },
+          {
+            "name": "lock_duration",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TransferHookInitialized",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_id",
+            "type": "u8"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "extra_accounts",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TreasuryCollateralWithdrawn",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "remaining",
+            "type": "u64"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TreasuryOwnershipTransferred",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "old_owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_owner",
+            "type": "pubkey"
+          }
+        ]
+      }
+    }
+  ]
+}
